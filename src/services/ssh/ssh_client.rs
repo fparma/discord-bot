@@ -127,7 +127,7 @@ impl SshClient {
         Ok(())
     }
 
-    pub async fn deploy_repo(&self, repo: Repo, c_dlc: CDlc) -> Result<(), anyhow::Error> {
+    pub async fn deploy_repo(&self, repo: String) -> Result<(), anyhow::Error> {
         let permit = self.semaphore.try_acquire()?;
 
         let ssh = get_ssh_session(self).await?;
@@ -140,17 +140,16 @@ impl SshClient {
         let exit_code = ssh
             .command("bash")
             .arg(deploy_script_path)
-            .arg(repo.to_string())
-            .arg(c_dlc.to_string())
+            .arg(repo)
             .spawn()
             .await?
             .wait()
             .await?;
 
         if !exit_code.success() {
-            error!("Failed to restart server, exit code: {}", exit_code);
+            error!("Failed to deploy repo, exit code: {}", exit_code);
             return Err(anyhow::anyhow!(
-                "Failed to restart server, exit code: {}",
+                "Failed to deploy repo, exit code: {}",
                 exit_code
             ));
         }

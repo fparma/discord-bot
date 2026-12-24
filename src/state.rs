@@ -2,6 +2,7 @@ use crate::config::Config;
 use crate::services::bot_db::bot_db_client::BotDbClient;
 use crate::services::fp_db::fp_db_client::FpDbClient;
 use crate::services::kv_cache::KVCache;
+use crate::services::pack_service::PackService;
 use crate::services::server_info::server_info_service::ServerInfoService;
 use crate::services::ssh::ssh_client::SshClient;
 
@@ -12,6 +13,7 @@ pub struct AppState {
     pub ssh_client: SshClient,
     pub server_info: ServerInfoService,
     pub kv_cache: KVCache,
+    pub pack_service: PackService,
 }
 
 impl AppState {
@@ -21,6 +23,7 @@ impl AppState {
         let ssh_client = SshClient::new(&config.ftp_config);
         let server_info = ServerInfoService::new(&config.arma_config);
         let kv_cache = KVCache::new()?;
+        let pack_service = PackService::new(&config.pamm_config)?;
 
         Ok(Self {
             fp_db_client,
@@ -28,6 +31,7 @@ impl AppState {
             bot_db_client,
             server_info,
             kv_cache,
+            pack_service,
         })
     }
 }

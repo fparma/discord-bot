@@ -1,5 +1,6 @@
 use envconfig::Envconfig;
 use std::net::IpAddr;
+use std::path::PathBuf;
 
 #[derive(Envconfig, Debug, Clone)]
 pub struct Config {
@@ -11,6 +12,14 @@ pub struct Config {
     pub arma_config: ArmaConfig,
     #[envconfig(nested)]
     pub bot_config: BotConfig,
+    #[envconfig(nested)]
+    pub pamm_config: PammConfig,
+}
+
+#[derive(Envconfig, Debug, Clone)]
+pub struct PammConfig {
+    #[envconfig(from = "BOT_TOKEN")]
+    pub repo_path: PathBuf,
 }
 
 #[derive(Envconfig, Debug, Clone)]

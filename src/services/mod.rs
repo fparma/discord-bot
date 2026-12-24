@@ -5,3 +5,4 @@ pub mod kv_cache;
 pub mod server_info;
 pub mod ssh;
 pub mod status_updater;
+pub mod pack_service;

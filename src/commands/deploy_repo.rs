@@ -1,9 +1,8 @@
+use crate::commands::common::autocomplete::packs::autocomplete_packs;
 use crate::commands::common::components::text_reply::text_reply;
 use crate::commands::common::components::yes_no_buttons::generate_yes_no_buttons;
 use crate::commands::common::error::command_error::CommandError;
 use crate::commands::common::macros::ok_or_respond_with_error;
-use crate::commands::models::cdlc::CDlc;
-use crate::commands::models::repo::Repo;
 use crate::Context;
 use anyhow::{anyhow, Error};
 use poise::CreateReply;
@@ -16,16 +15,16 @@ use poise::CreateReply;
     reuse_response
 )]
 /// Deploys the specified repo to the server
-pub async fn deploy_repo(ctx: Context<'_>, repo: Repo, c_dlc: Option<CDlc>) -> Result<(), Error> {
-    ok_or_respond_with_error!(
-        ctx,
-        do_deploy_repo(ctx, repo, c_dlc.unwrap_or_default()).await
-    );
+pub async fn deploy_repo(
+    ctx: Context<'_>,
+    #[autocomplete = "autocomplete_packs"] repo: String,
+) -> Result<(), Error> {
+    ok_or_respond_with_error!(ctx, do_deploy_repo(ctx, repo).await);
 
     Ok(())
 }
 
-async fn do_deploy_repo(ctx: Context<'_>, repo: Repo, c_dlc: CDlc) -> Result<(), CommandError> {
+async fn do_deploy_repo(ctx: Context<'_>, repo: String) -> Result<(), CommandError> {
     ctx.defer().await?;
 
     let handle = if ctx
@@ -64,7 +63,7 @@ async fn do_deploy_repo(ctx: Context<'_>, repo: Repo, c_dlc: CDlc) -> Result<(),
             .await?
     };
 
-    match ctx.data().ssh_client.deploy_repo(repo, c_dlc).await {
+    match ctx.data().ssh_client.deploy_repo(repo).await {
         Ok(_) => {
             handle
                 .edit(ctx, text_reply("Deployed successfully"))
