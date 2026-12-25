@@ -61,7 +61,7 @@ impl SshClient {
 
         let target_path = PathBuf::new()
             .join(self.ftp_path_config.repos_folder_path.clone())
-            .join(repo.to_string())
+            .join(&repo)
             .join("mpmissions");
 
         let sftp = get_sftp_session(self).await?;
@@ -77,7 +77,7 @@ impl SshClient {
 
         sftp.fs().write(&target_path, &data).await?;
 
-        if self.get_last_deploy().await? == repo.to_string() {
+        if self.get_last_deploy().await? == repo {
             // Also copy the mission to the deployed repo
             let deployed_path = PathBuf::new()
                 .join(self.ftp_path_config.server_missions.clone())

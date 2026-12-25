@@ -18,7 +18,7 @@ pub struct Config {
 
 #[derive(Envconfig, Debug, Clone)]
 pub struct PammConfig {
-    #[envconfig(from = "BOT_TOKEN")]
+    #[envconfig(from = "PAMM_PATH")]
     pub repo_path: PathBuf,
 }
 
