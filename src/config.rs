@@ -82,6 +82,4 @@ pub struct FtpPathConfig {
     pub deployed_repo_info: String,
     #[envconfig(from = "FTP_CWD_SERVER_MISSIONS")]
     pub server_missions: String,
-    #[envconfig(from = "FTP_REPOS")]
-    pub repos: String,
 }

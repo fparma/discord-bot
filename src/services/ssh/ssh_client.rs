@@ -181,11 +181,7 @@ async fn get_pbo_files(sftp: &Sftp, path: &Path) -> Result<Vec<String>, anyhow::
     let entries = entries
         .into_iter()
         .filter_map(|x| x.ok())
-        .filter(|e| {
-            e.filename()
-                .extension()
-                .map_or_else(|| false, |e| e == "pbo")
-        })
+        .filter(|e| e.filename().extension().map_or(false, |e| e == "pbo"))
         .map(|e| e.filename().to_string_lossy().to_string())
         .collect();
 
