@@ -1,6 +1,4 @@
-use crate::commands::models::cdlc::CDlc;
 use crate::commands::models::pbo_name::PboName;
-use crate::commands::models::repo::Repo;
 use crate::commands::upload::errors::PboUploadError;
 use crate::config::{FtpPathConfig, SshConfig};
 use log::info;
@@ -54,7 +52,7 @@ impl SshClient {
         &self,
         path: &Path,
         pbo_name: &PboName,
-        repo: Repo,
+        repo: String,
     ) -> Result<String, PboUploadError> {
         let permit = self
             .semaphore

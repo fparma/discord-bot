@@ -1,5 +1,4 @@
 use crate::commands::models::pbo_name::PboName;
-use crate::commands::models::repo::Repo;
 use crate::commands::upload::errors::PboUploadError;
 use crate::helpers::pbo_downlaoder::download_pbo_file;
 use crate::helpers::pbo_linter::lint_pbo;
@@ -9,7 +8,6 @@ use poise::serenity_prelude::{ButtonStyle, CreateActionRow, CreateButton, Messag
 use poise::CreateReply;
 use reqwest::Url;
 use std::env::temp_dir;
-use std::str::FromStr;
 use uuid::Uuid;
 
 #[poise::command(
@@ -57,7 +55,7 @@ async fn do_upload_body(
 
     lint_pbo(&dl_path).await?;
 
-    let handle = ctx.send(create_repo_reply()).await?;
+    let handle = ctx.send(create_repo_reply(ctx).await?).await?;
 
     let interaction = handle
         .message()
@@ -78,11 +76,7 @@ async fn do_upload_body(
     let name = ctx
         .data()
         .ssh_client
-        .upload_pbo(
-            &dl_path,
-            &name,
-            Repo::from_str(&interaction.data.custom_id)?,
-        )
+        .upload_pbo(&dl_path, &name, interaction.data.custom_id)
         .await?;
 
     handle
@@ -115,21 +109,20 @@ pub fn extract_name_from_url(url: &Url) -> Result<PboName, PboUploadError> {
     PboName::parse(filename).map_err(|e| e.into())
 }
 
-fn create_repo_reply() -> CreateReply {
-    let components = vec![CreateActionRow::Buttons(vec![
-        CreateButton::new("core")
-            .label("Core")
-            .style(ButtonStyle::Primary),
-        CreateButton::new("main")
-            .label("Main")
-            .style(ButtonStyle::Primary),
-        CreateButton::new("blended")
-            .label("Blended")
-            .style(ButtonStyle::Primary),
-    ])];
+async fn create_repo_reply(ctx: Context<'_>) -> anyhow::Result<CreateReply> {
+    let packs = ctx.data().pack_service.get_visible_packs().await?;
 
-    CreateReply::default()
+    let buttons = packs
+        .into_iter()
+        .map(|pack| {
+            CreateButton::new(pack.clone())
+                .label(pack)
+                .style(ButtonStyle::Primary)
+        })
+        .collect::<Vec<_>>();
+
+    Ok(CreateReply::default()
         .content("Select a repo")
-        .components(components)
-        .ephemeral(true)
+        .components(vec![CreateActionRow::Buttons(buttons)])
+        .ephemeral(true))
 }
